@@ -1,0 +1,11 @@
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;RevitAddIns&gt;
+  &lt;AddIn Type="Application"&gt;
+    &lt;Name&gt;Family Viewer&lt;/Name&gt;
+    &lt;Assembly&gt;FamilyViewer.dll&lt;/Assembly&gt;
+    &lt;AddInId&gt;12345678-1234-5678-9ABC-123456789012&lt;/AddInId&gt;
+    &lt;FullClassName&gt;FamilyViewer.FamilyViewerApp&lt;/FullClassName&gt;
+    &lt;VendorId&gt;ADSK&lt;/VendorId&gt;
+    &lt;VendorDescription&gt;Family Viewer Plugin&lt;/VendorDescription&gt;
+  &lt;/AddIn&gt;
+&lt;/RevitAddIns&gt;
