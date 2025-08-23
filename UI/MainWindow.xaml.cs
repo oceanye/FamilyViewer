@@ -36,6 +36,42 @@ namespace FamilyViewer.UI
             // Subscribe to thumbnail generation events
             ThumbnailGenerator.ThumbnailGenerated += OnThumbnailGenerated;
             ThumbnailGenerator.GenerationProgress += OnGenerationProgress;
+            
+            // 初始化配置并加载构件库
+            InitializeFromConfig();
+        }
+
+        /// <summary>
+        /// 从配置文件初始化
+        /// </summary>
+        private void InitializeFromConfig()
+        {
+            try
+            {
+                var config = ConfigManager.Current;
+                
+                if (!string.IsNullOrEmpty(config.LibraryFolderPath) && Directory.Exists(config.LibraryFolderPath))
+                {
+                    _currentFolderPath = config.LibraryFolderPath;
+                    
+                    // 设置根Thumbnails文件夹
+                    ThumbnailGenerator.SetRootFolder(_currentFolderPath);
+                    
+                    // 加载文件夹结构
+                    LoadFolderStructure(_currentFolderPath);
+                }
+                else
+                {
+                    TaskDialog.Show("配置提示", 
+                        "构件库路径未配置或路径不存在。\n" +
+                        "请在配置文件中设置正确的LibraryFolderPath。\n" +
+                        $"配置文件位置: {ConfigManager.ConfigFilePath}");
+                }
+            }
+            catch (Exception ex)
+            {
+                TaskDialog.Show("初始化错误", $"初始化配置失败: {ex.Message}");
+            }
         }
 
         private void OnThumbnailGenerated(object sender, string filePath)
@@ -73,22 +109,31 @@ namespace FamilyViewer.UI
             }));
         }
 
-        private void BtnSelectFolder_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// 加载文件夹结构
+        /// </summary>
+        /// <param name="rootPath">根路径</param>
+        private void LoadFolderStructure(string rootPath)
         {
-            using (var dialog = new System.Windows.Forms.FolderBrowserDialog())
+            try
             {
-                dialog.Description = "选择包含Revit文件的文件夹";
-                dialog.ShowNewFolderButton = false;
-
-                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                _folderTree.Clear();
+                
+                var rootFolder = new FolderItem
                 {
-                    _currentFolderPath = dialog.SelectedPath;
-                    
-                    // 设置根Thumbnails文件夹
-                    ThumbnailGenerator.SetRootFolder(_currentFolderPath);
-                    
-                    LoadFolderTree();
-                }
+                    Name = Path.GetFileName(rootPath),
+                    FullPath = rootPath
+                };
+
+                LoadSubFolders(rootFolder);
+                _folderTree.Add(rootFolder);
+                
+                Title = "Family Viewer - 文件夹结构加载完成";
+            }
+            catch (Exception ex)
+            {
+                Title = "Family Viewer - 文件夹加载失败";
+                TaskDialog.Show("错误", $"加载文件夹结构失败: {ex.Message}");
             }
         }
 
@@ -189,9 +234,16 @@ namespace FamilyViewer.UI
                 var directories = Directory.GetDirectories(parentFolder.FullPath);
                 foreach (var dir in directories)
                 {
+                    string folderName = Path.GetFileName(dir);
+                    
+                    // 跳过Thumbnails和图片文件夹
+                    if (string.Equals(folderName, "Thumbnails", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(folderName, "图片", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    
                     var folderItem = new FolderItem
                     {
-                        Name = Path.GetFileName(dir),
+                        Name = folderName,
                         FullPath = dir
                     };
 

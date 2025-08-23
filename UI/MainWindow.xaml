@@ -7,12 +7,12 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         
         <!-- Top toolbar -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="5">
-            <Button Name="btnSelectFolder" Content="读取文件夹" Width="80" Height="25" Margin="5,0" Click="BtnSelectFolder_Click"/>
-            <Button Name="btnRefreshFolder" Content="刷新文件夹" Width="80" Height="25" Margin="5,0" Click="BtnRefreshFolder_Click"/>
+            <Button Name="btnRefreshFolder" Content="刷新" Width="80" Height="25" Margin="5,0" Click="BtnRefreshFolder_Click"/>
             <Button Name="btnInsert" Content="插入" Width="60" Height="25" Margin="5,0" Click="BtnInsert_Click"/>
         </StackPanel>
         
@@ -44,23 +44,36 @@
             
             <!-- Right side - Thumbnail view -->
             <Border Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Margin="5">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <ListBox Name="lbThumbnails" 
                             SelectionMode="Single"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                            BorderThickness="0"
                             MouseRightButtonUp="LbThumbnails_MouseRightButtonUp">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal"/>
+                                <UniformGrid Columns="2"/>
                             </ItemsPanelTemplate>
                         </ListBox.ItemsPanel>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Border Width="120" Height="120" Margin="5" BorderBrush="LightGray" BorderThickness="1">
-                                    <StackPanel>
-                                        <Image Source="{Binding ThumbnailPath}" Width="80" Height="60" Stretch="Uniform" Margin="5"/>
-                                        <TextBlock Text="{Binding FileName}" FontSize="10" TextWrapping="Wrap" 
-                                                  HorizontalAlignment="Center" Margin="5,0,5,5"/>
+                                <Border Width="160" Height="140" Margin="5" BorderBrush="LightGray" BorderThickness="1" 
+                                       Background="White" CornerRadius="3">
+                                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                                        <!-- Thumbnail image -->
+                                        <Image Source="{Binding ThumbnailPath}" 
+                                              Width="120" Height="90" Stretch="Uniform" 
+                                              Margin="5,10,5,5" HorizontalAlignment="Center"/>
+                                        
+                                        <!-- File info below image -->
+                                        <StackPanel Margin="5,0,5,10" HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding FileName}" FontSize="11" FontWeight="Bold"
+                                                      TextWrapping="Wrap" MaxWidth="140" TextAlignment="Center"
+                                                      TextTrimming="CharacterEllipsis" MaxHeight="32"/>
+                                            <TextBlock Text="{Binding FileExtension}" FontSize="9" 
+                                                      Foreground="Gray" Margin="0,2,0,0" TextAlignment="Center"/>
+                                        </StackPanel>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -74,5 +87,15 @@
                 </ScrollViewer>
             </Border>
         </Grid>
+        
+        <!-- Copyright Footer -->
+        <Border Grid.Row="2" Background="#F0F0F0" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+            <TextBlock Text="© GBS-创新研究院" 
+                      HorizontalAlignment="Center" 
+                      VerticalAlignment="Center"
+                      FontSize="10" 
+                      Foreground="#666666" 
+                      Margin="5"/>
+        </Border>
     </Grid>
 </Window>

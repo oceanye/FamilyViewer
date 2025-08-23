@@ -13,8 +13,8 @@ namespace FamilyViewer.Utils
 {
     public static class ThumbnailGenerator
     {
-        private const int THUMBNAIL_WIDTH = 150;
-        private const int THUMBNAIL_HEIGHT = 150;
+        private const int THUMBNAIL_WIDTH = 512;
+        private const int THUMBNAIL_HEIGHT = 512;
         
         private static UIApplication _uiApp;
         
@@ -36,6 +36,24 @@ namespace FamilyViewer.Utils
             catch (Exception ex)
             {
                 GenerationProgress?.Invoke(null, $"生成失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 强制重新生成文件夹中的所有缩略图，无论是否已存在
+        /// </summary>
+        /// <param name="folderPath">文件夹路径</param>
+        public static void ForceRegenerateThumbnailsForFolder(string folderPath)
+        {
+            try
+            {
+                GenerationProgress?.Invoke(null, "开始强制重新生成缩略图...");
+                ForceRegenerateThumbnailsRecursive(folderPath);
+                GenerationProgress?.Invoke(null, "高清缩略图重新生成完成");
+            }
+            catch (Exception ex)
+            {
+                GenerationProgress?.Invoke(null, $"重新生成失败: {ex.Message}");
             }
         }
 
@@ -98,7 +116,17 @@ namespace FamilyViewer.Utils
                 {
                     try
                     {
-                        GenerationProgress?.Invoke(null, $"正在处理: {Path.GetFileName(filePath)}");
+                        GenerationProgress?.Invoke(null, $"处理文件: {Path.GetFileName(filePath)}");
+                        
+                        // 检查并创建.dat参数文件
+                        try
+                        {
+                            ParameterDataHelper.EnsureDatFileExists(filePath, _uiApp);
+                        }
+                        catch (Exception datEx)
+                        {
+                            GenerationProgress?.Invoke(null, $"创建参数文件失败: {datEx.Message}");
+                        }
                         
                         // 生成缩略图到统一的Thumbnails文件夹
                         GenerateThumbnailForFileToRoot(filePath);
@@ -116,6 +144,93 @@ namespace FamilyViewer.Utils
                         string thumbnailPath = Path.Combine(_rootThumbnailFolder, fileName + ".png");
                         CreateDefaultThumbnail(filePath, thumbnailPath);
                         ThumbnailGenerated?.Invoke(null, filePath);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                GenerationProgress?.Invoke(null, $"文件处理失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 强制重新生成文件夹中的所有缩略图（递归处理子文件夹）
+        /// </summary>
+        /// <param name="folderPath">文件夹路径</param>
+        private static void ForceRegenerateThumbnailsRecursive(string folderPath)
+        {
+            try
+            {
+                // 处理当前文件夹
+                ForceProcessFolderFiles(folderPath);
+                
+                // 递归处理子文件夹（跳过Thumbnails文件夹）
+                var subDirectories = Directory.GetDirectories(folderPath);
+                foreach (var subDir in subDirectories)
+                {
+                    string folderName = Path.GetFileName(subDir);
+                    if (string.Equals(folderName, "Thumbnails", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(folderName, "图片", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                        
+                    try
+                    {
+                        GenerationProgress?.Invoke(null, $"重新生成子文件夹: {Path.GetFileName(subDir)}");
+                        ForceRegenerateThumbnailsRecursive(subDir);
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        GenerationProgress?.Invoke(null, $"跳过无权限文件夹: {Path.GetFileName(subDir)}");
+                    }
+                    catch (Exception)
+                    {
+                        GenerationProgress?.Invoke(null, $"跳过处理失败的文件夹: {Path.GetFileName(subDir)}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                GenerationProgress?.Invoke(null, $"文件夹处理失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 强制重新生成文件夹中的所有缩略图文件
+        /// </summary>
+        /// <param name="folderPath">文件夹路径</param>
+        private static void ForceProcessFolderFiles(string folderPath)
+        {
+            try
+            {
+                var revitFiles = Directory.GetFiles(folderPath, "*.rvt")
+                    .Concat(Directory.GetFiles(folderPath, "*.rfa"))
+                    .Where(file => !Path.GetFileName(file).Contains("~"))
+                    .Where(file => !IsNumericSuffixFile(file))
+                    .ToList();
+
+                foreach (var filePath in revitFiles)
+                {
+                    try
+                    {
+                        GenerationProgress?.Invoke(null, $"重新生成缩略图: {Path.GetFileName(filePath)}");
+                        
+                        // 检查并创建.dat参数文件
+                        try
+                        {
+                            ParameterDataHelper.EnsureDatFileExists(filePath, _uiApp);
+                        }
+                        catch (Exception datEx)
+                        {
+                            GenerationProgress?.Invoke(null, $"创建参数文件失败: {datEx.Message}");
+                        }
+                        
+                        // 强制重新生成缩略图
+                        ForceGenerateThumbnailForFileToRoot(filePath);
+                        ThumbnailGenerated?.Invoke(null, filePath);
+                    }
+                    catch (Exception fileEx)
+                    {
+                        GenerationProgress?.Invoke(null, $"文件处理失败 {Path.GetFileName(filePath)}: {fileEx.Message}");
                     }
                 }
             }
@@ -171,6 +286,52 @@ namespace FamilyViewer.Utils
             {
                 string fileName = Path.GetFileNameWithoutExtension(filePath);
                 string thumbnailPath = Path.Combine(_rootThumbnailFolder, fileName + ".png");
+                CreateDefaultThumbnail(filePath, thumbnailPath);
+            }
+        }
+
+        /// <summary>
+        /// 强制重新生成单个文件的缩略图，忽略现有缩略图
+        /// </summary>
+        /// <param name="filePath">文件路径</param>
+        private static void ForceGenerateThumbnailForFileToRoot(string filePath)
+        {
+            try
+            {
+                string fileName = Path.GetFileNameWithoutExtension(filePath);
+                string thumbnailPath = Path.Combine(_rootThumbnailFolder, fileName + ".png");
+
+                // 删除现有的缩略图文件（如果存在）
+                if (File.Exists(thumbnailPath))
+                {
+                    File.Delete(thumbnailPath);
+                    GenerationProgress?.Invoke(null, $"删除旧缩略图: {Path.GetFileName(thumbnailPath)}");
+                }
+
+                if (_uiApp != null)
+                {
+                    // 直接调用相应的导出方法
+                    string extension = Path.GetExtension(filePath).ToLower();
+                    if (extension == ".rfa")
+                    {
+                        ExportFamily3DThumbnailFromRfa(_uiApp, filePath, thumbnailPath);
+                    }
+                    else if (extension == ".rvt")
+                    {
+                        ExportProject3DThumbnailFromRvt(_uiApp, filePath, thumbnailPath);
+                    }
+                }
+                else
+                {
+                    // Fallback to default thumbnail
+                    CreateDefaultThumbnail(filePath, thumbnailPath);
+                }
+            }
+            catch (Exception ex)
+            {
+                string fileName = Path.GetFileNameWithoutExtension(filePath);
+                string thumbnailPath = Path.Combine(_rootThumbnailFolder, fileName + ".png");
+                GenerationProgress?.Invoke(null, $"强制生成失败，创建默认缩略图: {ex.Message}");
                 CreateDefaultThumbnail(filePath, thumbnailPath);
             }
         }
@@ -1030,7 +1191,7 @@ namespace FamilyViewer.Utils
                 var exportOptions = new ImageExportOptions();
                 exportOptions.ZoomType = ZoomFitType.FitToPage;
                 exportOptions.PixelSize = THUMBNAIL_WIDTH;
-                exportOptions.ImageResolution = ImageResolution.DPI_150;
+                exportOptions.ImageResolution = ImageResolution.DPI_300;
                 exportOptions.FitDirection = FitDirectionType.Horizontal;
                 exportOptions.ExportRange = ExportRange.SetOfViews;
                 exportOptions.FilePath = thumbnailDir;
@@ -1358,7 +1519,7 @@ namespace FamilyViewer.Utils
                 var exportOptions = new ImageExportOptions();
                 exportOptions.ZoomType = ZoomFitType.FitToPage;  // 缩放以适合页面
                 exportOptions.PixelSize = THUMBNAIL_WIDTH;
-                exportOptions.ImageResolution = ImageResolution.DPI_150;  // 提高分辨率
+                exportOptions.ImageResolution = ImageResolution.DPI_300;  // 提高分辨率
                 exportOptions.FitDirection = FitDirectionType.Horizontal;
                 exportOptions.ExportRange = ExportRange.SetOfViews;
                 exportOptions.FilePath = thumbnailDir;
@@ -1616,7 +1777,7 @@ namespace FamilyViewer.Utils
                 // 基本导出设置
                 exportOptions.ZoomType = ZoomFitType.FitToPage;
                 exportOptions.PixelSize = THUMBNAIL_WIDTH;
-                exportOptions.ImageResolution = ImageResolution.DPI_150;
+                exportOptions.ImageResolution = ImageResolution.DPI_300;
                 exportOptions.FitDirection = FitDirectionType.Horizontal;
                 exportOptions.ExportRange = ExportRange.SetOfViews;
                 exportOptions.FilePath = thumbnailDir;

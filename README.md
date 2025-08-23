@@ -1,222 +1,294 @@
-# FamilyViewer - Revit 2018 Add-in
+# 绿筑构件库 (FamilyViewer) - Revit 2018 插件
 
-FamilyViewer是一个专为Revit 2018设计的插件，用于浏览、管理和插入Revit族文件（.rfa）和项目文件（.rvt）。它提供了缩略图生成、文件浏览和便捷插入功能。
+绿筑构件库是一个专为 Revit 2018 设计的企业级构件管理插件，提供完整的族文件(.rfa)和项目文件(.rvt)浏览、管理和插入功能。支持高质量缩略图生成、参数查看和版本管理。
 
-## 功能特性
+## ✨ 核心功能
 
-### 核心功能
-- **缩略图生成**：自动为RFA和RVT文件生成高质量3D缩略图
-- **文件浏览**：树形文件夹视图和缩略图网格视图
-- **文件插入**：
-  - RVT文件：通过点选位置创建Revit链接
-  - RFA文件：直接加载到当前模型
+### 🎯 构件库管理
+- **智能文件浏览**: 树形文件夹视图和缩略图网格展示
+- **高质量缩略图**: 自动生成 RFA/RVT 文件的 3D 缩略图
+- **参数查看**: 显示构件参数信息和版本号
+- **快速插入**: 
+  - RVT 文件：创建 Revit 链接并支持位置调整
+  - RFA 文件：直接加载到当前项目
+
+### 🔐 用户管理
+- **安全登录**: 用户名密码验证系统
+- **配置管理**: 支持 .ini 配置文件
+- **记住凭据**: 支持密码记住和自动登录
+
+### 🎨 界面特性
+- **现代化 UI**: 采用 WPF 设计的友好界面
+- **独立标签页**: 在 Revit 功能区创建专属"绿筑构件库"标签
+- **智能过滤**: 自动过滤系统文件夹（Thumbnails、图片等）
+
+## 📋 系统要求
+
+- **Revit 版本**: Autodesk Revit 2018
+- **操作系统**: Windows x64
+- **.NET Framework**: 4.5.2 或更高版本
+- **权限**: 对构件库文件夹需要读写权限
+
+## 🚀 安装部署
+
+### 1. 编译项目
+```bash
+"C:\Program Files (x86)\Microsoft Visual Studio\2019\Professional\MSBuild\Current\Bin\MSBuild.exe" FamilyViewer.csproj
+```
+
+### 2. 部署文件
+将以下文件复制到 `C:\ProgramData\Autodesk\Revit\Addins\2018\`:
+
+```
+FamilyViewer.addin          # 插件清单文件
+FamilyViewer.dll            # 主程序
+FamilyViewer.pdb            # 调试符号文件(可选)
+FamilyViewer_Config.ini     # 配置文件
+```
+
+### 3. 配置设置
+编辑 `FamilyViewer_Config.ini`:
+
+```ini
+[Authentication]
+Username=GBS_CXYJY
+Password=600496
+
+[Paths]
+LibraryFolderPath=D:\绿筑构件库
+
+[UI]
+WindowWidth=1200
+WindowHeight=1000
+ThumbnailSize=200
+
+[System]
+Version=1.0
+Language=zh-CN
+AutoLogin=false
+```
+
+## 📖 使用指南
+
+### 基本操作流程
+
+1. **启动 Revit 2018**
+2. **找到"绿筑构件库"标签页** - 在功能区中
+3. **点击"绿筑构件库"按钮**
+4. **登录验证** - 输入用户名和密码
+5. **浏览构件库** - 在文件夹树中选择分类
+6. **查看缩略图** - 点击文件查看详细信息和参数
+7. **插入构件** - 选择文件并插入到当前项目
 
 ### 高级功能
-- **智能过滤**：自动跳过带数字后缀的文件（如.0001, .0002等）
-- **注释隐藏**：在3D视图中隐藏所有注释性内容和文字
-- **质量优化**：采用MODEL_GRAPHICS_STYLE参数优化渲染质量
-- **错误处理**：完善的错误处理和用户反馈机制
 
-## 系统要求
+#### 🖼️ 缩略图生成
+- **自动生成**: 首次访问文件夹时自动生成缩略图
+- **高质量渲染**: 使用 MODEL_GRAPHICS_STYLE=4 参数
+- **智能隐藏**: 自动隐藏注释、尺寸标注等干扰元素
+- **版本管理**: 在 .dat 文件中存储版本信息
 
-- **Revit版本**：Autodesk Revit 2018
-- **平台**：Windows x64
-- **.NET Framework**：4.5.2或更高版本
-- **权限**：需要对目标文件夹有读写权限
+#### 📊 参数管理
+- **参数读取**: 从 .dat 文件读取构件参数
+- **版本显示**: 显示构件版本号(默认 Ver1.0)
+- **更新时间**: 显示最后修改时间
+- **参数刷新**: 支持手动刷新参数信息
 
-## 安装与部署
+#### 🔍 智能过滤
+- **系统文件夹**: 自动过滤 "Thumbnails"、"图片" 等文件夹
+- **备份文件**: 跳过包含 "~" 的 Revit 备份文件
+- **版本文件**: 过滤数字后缀文件(.0001, .0002 等)
 
-1. **编译项目**：
-   ```bash
-   MSBuild FamilyViewer.csproj /p:Configuration=Release
-   ```
+## 🏗️ 技术架构
 
-2. **安装插件**：
-   - 将生成的`FamilyViewer.dll`复制到Revit插件目录
-   - 创建`.addin`配置文件（参考Revit SDK文档）
+### 核心组件
 
-3. **启动Revit 2018**，插件将自动加载
+#### 应用程序层
+- **FamilyViewerApp.cs** - 插件应用程序入口，创建功能区界面
+- **FamilyViewerCommand.cs** - 主要命令执行逻辑
 
-## 使用指南
+#### 用户界面层
+- **LoginWindow.xaml** - 登录窗口界面
+- **MainWindow.xaml** - 主浏览界面  
+- **ThumbnailViewerWindow.xaml** - 缩略图查看器
+- **TestWindow.xaml** - 测试窗口
 
-### 基础操作
-
-1. **打开插件**：
-   - 在Revit中执行FamilyViewer命令
-   - 或通过Revit插件面板启动
-
-2. **选择文件夹**：
-   - 点击"选择文件夹"按钮
-   - 浏览并选择包含RFA/RVT文件的目录
-
-3. **生成缩略图**：
-   - 点击"刷新文件夹"按钮
-   - 等待缩略图生成完成
-
-4. **插入文件**：
-   - 在缩略图网格中选择文件
-   - 点击"插入"按钮或右键菜单
-   - 对于RVT文件，在模型中点选插入位置
-
-### 高级特性
-
-#### 缩略图优化
-- 使用MODEL_GRAPHICS_STYLE=4获得最佳渲染质量
-- ZoomType.Zoom值20确保合适的缩放比例
-- 自动隐藏注释类别以获得清晰的3D视图
-
-#### 文件过滤
-- 自动跳过Revit备份文件（包含~符号）
-- 过滤数字后缀文件（.0001, .0002等版本文件）
-- 仅处理有效的.rfa和.rvt文件
-
-#### 错误恢复
-- 使用IFailuresPreprocessor处理Revit警告和错误
-- 支持文件锁定检测和处理
-- 完善的事务管理和回滚机制
-
-## 技术架构
-
-### 主要组件
-
-#### UI层
-- **MainWindow.xaml.cs** - 主界面逻辑
-- **ThumbnailViewerWindow.xaml.cs** - 缩略图查看器
-- **FileItem.cs** - 文件项数据模型
-
-#### 核心功能
+#### 业务逻辑层
 - **ThumbnailGenerator.cs** - 缩略图生成引擎
-- **RevitFileHelper.cs** - Revit文件操作助手
-- **FamilyViewerFailuresPreProcessor.cs** - 错误处理器
-- **FamilyViewerLoadOptions.cs** - 族加载选项
+- **ConfigManager.cs** - 配置文件管理
+- **ParameterDataHelper.cs** - 参数数据处理
+- **RevitFileHelper.cs** - Revit 文件操作
+
+#### 数据模型层
+- **FileItem.cs** - 文件项数据模型
+- **FolderItem.cs** - 文件夹项数据模型
 
 ### 关键技术实现
 
+#### 插件注册 (FamilyViewer.addin)
+```xml
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>绿筑构件库</Name>
+    <Assembly>FamilyViewer.dll</Assembly>
+    <ClientId>A7B8C9D0-1E2F-3A4B-5C6D-7E8F9A0B1C2D</ClientId>
+    <FullClassName>FamilyViewer.FamilyViewerApp</FullClassName>
+  </AddIn>
+  <AddIn Type="Command">
+    <Assembly>FamilyViewer.dll</Assembly>
+    <ClientId>B8C9D0E1-2F3A-4B5C-6D7E-8F9A0B1C2D3E</ClientId>
+    <FullClassName>FamilyViewer.FamilyViewerCommand</FullClassName>
+    <Text>绿筑构件库</Text>
+    <VisibilityMode>AlwaysVisible</VisibilityMode>
+  </AddIn>
+</RevitAddIns>
+```
+
+#### 功能区创建
+```csharp
+// 创建独立的 Ribbon Tab
+application.CreateRibbonTab("绿筑构件库");
+
+// 创建 RibbonPanel
+RibbonPanel panel = application.CreateRibbonPanel("绿筑构件库", "构件管理");
+
+// 添加按钮
+PushButton pushButton = panel.AddItem(buttonData) as PushButton;
+```
+
 #### 缩略图生成流程
 ```csharp
-// RFA文件处理
+// RFA 文件处理
 Doc.LoadFamily(filePath, loadOptions, out family);
 if (family != null) {
     familyDoc = Doc.EditFamily(family);
-    // 配置3D视图和渲染参数
-    // 导出PNG缩略图
+    // 配置 3D 视图和渲染参数
+    // 导出 PNG 缩略图
 }
 
-// RVT文件处理
+// RVT 文件处理  
 familyDoc = Doc.Application.OpenDocumentFile(filePath);
-// 创建或配置3D视图
-// 导出PNG缩略图
+// 创建或配置 3D 视图
+// 导出 PNG 缩略图
 ```
 
-#### 插入功能实现
+## ⚙️ 配置说明
+
+### 渲染参数优化
+- **MODEL_GRAPHICS_STYLE**: 4 (最高质量渲染)
+- **ImageResolution**: DPI_600 (高分辨率)
+- **ZoomType**: Zoom = 20 (合适的缩放比例)
+- **ExportRange**: SetOfViews (导出指定视图)
+
+### 智能过滤规则
 ```csharp
-// RVT链接 - 简洁的链接方式
-LinkLoadResult linkLoadResult = RevitLinkType.Create(doc, modelPath, new RevitLinkOptions(false));
-RevitLinkInstance linkInstance = RevitLinkInstance.Create(doc, linkLoadResult.ElementId);
+// 文件夹过滤
+if (string.Equals(folderName, "Thumbnails", StringComparison.OrdinalIgnoreCase) ||
+    string.Equals(folderName, "图片", StringComparison.OrdinalIgnoreCase))
+    continue;
 
-// 移动到用户选择的位置
-XYZ moveVector = reference.Subtract(currentLocation);
-linkInstance.Location.Move(moveVector);
-
-// RFA加载
-doc.LoadFamily(rfaFilePath, loadOptions, out family);
+// 文件过滤
+var revitFiles = Directory.GetFiles(folderPath, "*.rvt")
+    .Concat(Directory.GetFiles(folderPath, "*.rfa"))
+    .Where(file => !Path.GetFileName(file).Contains("~"))
+    .Where(file => !IsNumericSuffixFile(file))
+    .ToList();
 ```
 
-## 配置说明
+## 🔧 故障排除
 
-### 渲染参数
-- **MODEL_GRAPHICS_STYLE**: 4 (高质量渲染)
-- **ImageResolution**: DPI_600
-- **ZoomType**: Zoom = 20
-- **ExportRange**: SetOfViews
+### 常见问题解决
 
-### 注释类别隐藏
-自动隐藏以下类别以获得清晰的3D视图：
-- 摄像机、参考点、线条
-- 尺寸标注、文字注释、标记
-- 轴网、标高、立面标记
-- 详图构件、约束等
+#### 1. 插件不显示在功能区
+**症状**: Revit 启动后看不到"绿筑构件库"标签
+**解决方案**:
+- 检查 .addin 文件格式是否正确
+- 确认 FamilyViewer.dll 文件已正确复制
+- 验证 GUID 是否唯一
+- 重启 Revit
 
-## 故障排除
+#### 2. XAML 解析错误
+**症状**: System.Windows.Markup.XamlParseException
+**解决方案**:
+- 确认已添加 AdWindows.dll 依赖项
+- 检查 RevitAddInUtility.dll 引用
+- 验证 UIAutomationProvider 和 WindowsFormsIntegration 引用
 
-### 常见问题
+#### 3. 构件库路径错误
+**症状**: "构件库路径未配置或路径不存在"
+**解决方案**:
+- 检查 FamilyViewer_Config.ini 中的 LibraryFolderPath 设置
+- 确认目标文件夹存在
+- 验证用户对该路径有读写权限
 
-1. **缩略图生成失败**
-   - 检查文件权限和路径
-   - 确认Revit文件版本兼容性
-   - 查看错误日志
+#### 4. 登录失败
+**症状**: 用户名或密码验证失败
+**解决方案**:
+- 检查配置文件中的用户名和密码设置
+- 确认配置文件编码为 UTF-8
+- 验证文件权限
 
-2. **插入功能无响应**
-   - 确认当前有活动的Revit文档
-   - 检查文件是否被其他程序占用
-   - 验证用户权限
-
-3. **性能问题**
-   - 限制同时处理的文件数量
-   - 清理临时缩略图文件
-   - 检查系统内存使用
-
-### 调试信息
-插件会在以下情况提供用户反馈：
-- 缩略图生成进度显示在窗口标题
-- 文件过滤信息通过进度事件报告
-- 错误和异常通过TaskDialog显示
-
-## 文件结构
+## 📁 项目结构
 
 ```
 FamilyViewer/
-├── FamilyViewer.csproj                    # 项目文件
-├── FamilyViewerApp.cs                     # 插件应用程序入口
-├── FamilyViewerCommand.cs                 # 插件命令
+├── FamilyViewer.csproj                 # 项目文件
+├── FamilyViewer.addin                  # 插件清单
+├── FamilyViewerApp.cs                  # 应用程序入口
+├── FamilyViewerCommand.cs              # 命令实现
 ├── Models/
-│   └── FileItem.cs                        # 数据模型
+│   └── FileItem.cs                     # 数据模型
 ├── UI/
-│   ├── MainWindow.xaml                    # 主窗口界面
-│   ├── MainWindow.xaml.cs                 # 主窗口逻辑
-│   ├── ThumbnailViewerWindow.xaml         # 缩略图查看器界面
-│   └── ThumbnailViewerWindow.xaml.cs      # 缩略图查看器逻辑
+│   ├── LoginWindow.xaml                # 登录界面
+│   ├── MainWindow.xaml                 # 主界面
+│   ├── ThumbnailViewerWindow.xaml      # 缩略图查看器
+│   └── TestWindow.xaml                 # 测试窗口
 ├── Utils/
-│   ├── ThumbnailGenerator.cs              # 缩略图生成器
-│   ├── RevitFileHelper.cs                 # Revit文件操作助手
-│   ├── FamilyViewerFailuresPreProcessor.cs # 错误处理器
-│   └── FamilyViewerLoadOptions.cs         # 族加载选项
+│   ├── ConfigManager.cs                # 配置管理
+│   ├── ThumbnailGenerator.cs           # 缩略图生成
+│   ├── ParameterDataHelper.cs          # 参数数据处理
+│   ├── RevitFileHelper.cs              # Revit文件操作
+│   ├── FamilyViewerFailuresPreProcessor.cs  # 错误处理
+│   └── FamilyViewerLoadOptions.cs      # 加载选项
 └── Properties/
-    └── AssemblyInfo.cs                    # 程序集信息
+    └── AssemblyInfo.cs                 # 程序集信息
 ```
 
-## 版本信息
+## 📊 版本历史
 
-- **当前版本**：基于Revit 2018 API
-- **兼容性**：专为Revit 2018优化
-- **架构依赖**：.NET Framework 4.5.2
-- **参考项目**：基于CreateFamilyManager项目的缩略图生成技术
+### v1.0 (当前版本)
+- ✅ 完整的用户登录验证系统
+- ✅ 独立功能区标签页创建
+- ✅ 高质量缩略图生成引擎
+- ✅ 参数管理和版本显示
+- ✅ 智能文件夹和文件过滤
+- ✅ XAML 解析错误修复
+- ✅ 配置文件管理系统
+- ✅ 现代化 WPF 用户界面
 
-## 开发说明
+### 技术特性
+- **API 兼容**: 基于 Revit 2018 API
+- **架构支持**: .NET Framework 4.5.2
+- **UI 技术**: WPF + XAML
+- **配置格式**: INI 文件格式
 
-### 代码风格
-- 遵循标准C#编码规范
-- 使用using语句管理资源
-- 完善的异常处理和错误报告
-- 主线程执行Revit API调用
+## 🏢 关于 GBS 创新研究院
 
-### 关键改进
-- 移除BackgroundWorker避免线程问题
-- 实现了基于参考项目的可靠缩略图生成
-- 增强的错误处理和用户反馈
-- 智能文件过滤和注释隐藏
+本插件由 **GBS 创新研究院** 开发，专注于建筑信息化技术创新和 BIM 技术应用。
 
-## 注意事项
+### 联系信息
+- 开发团队: GBS 创新研究院
+- 技术支持: 企业内部技术支持
+- 版权所有: © GBS-创新研究院
 
-- 插件会在选定文件夹下创建"Thumbnails"子文件夹来存储缩略图
-- 支持.rvt和.rfa文件格式
-- 自动跳过备份文件(文件名包含"~")和数字后缀版本文件
-- 所有Revit API调用都在主线程中执行以确保稳定性
+## 📄 许可证
 
-## 许可证
-
-本项目遵循相应的软件许可协议。使用前请确保符合Autodesk Revit API的使用条款。
+本项目为企业内部使用软件，请遵循相关软件许可协议。使用前请确保符合 Autodesk Revit API 的使用条款和企业内部软件使用规范。
 
 ---
 
-**注意**：本插件专为企业内部使用设计，请确保在生产环境中进行充分测试。
+**⚠️ 重要提示**: 
+- 本插件专为 GBS 创新研究院内部使用设计
+- 请在生产环境中进行充分测试
+- 建议定期备份构件库数据
+- 如遇问题请联系内部技术支持团队

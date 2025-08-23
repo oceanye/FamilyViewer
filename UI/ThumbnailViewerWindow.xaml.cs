@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using FamilyViewer.Models;
 using FamilyViewer.Utils;
@@ -17,6 +19,7 @@ namespace FamilyViewer.UI
             _fileItem = fileItem;
             LoadThumbnail();
             LoadFileInfo();
+            LoadParameters();
         }
 
         private void LoadThumbnail()
@@ -48,29 +51,171 @@ namespace FamilyViewer.UI
         {
             try
             {
-                txtFileName.Text = _fileItem.FileName + _fileItem.FileExtension;
+                // 显示版本信息
+                var versionInfo = _fileItem.GetVersionInfo();
+                txtVersionInfo.Text = versionInfo;
                 
-                string fileInfo = $"文件路径: {_fileItem.FilePath}";
-                
-                if (File.Exists(_fileItem.FilePath))
-                {
-                    FileInfo fi = new FileInfo(_fileItem.FilePath);
-                    fileInfo += $" | 文件大小: {FormatFileSize(fi.Length)}";
-                    fileInfo += $" | 修改时间: {fi.LastWriteTime:yyyy-MM-dd HH:mm:ss}";
-                    
-                    if (RevitFileHelper.IsValidRevitFile(_fileItem.FilePath))
-                    {
-                        string version = RevitFileHelper.GetRevitVersion(_fileItem.FilePath);
-                        string format = RevitFileHelper.GetRevitFormat(_fileItem.FilePath);
-                        fileInfo += $" | Revit版本: {version} | 格式: {format}";
-                    }
-                }
-                
-                txtFileInfo.Text = fileInfo;
+                // 显示最后更新时间
+                var lastUpdated = _fileItem.GetLastUpdatedTime();
+                txtLastUpdated.Text = lastUpdated;
             }
             catch (Exception ex)
             {
-                txtFileInfo.Text = $"无法获取文件信息: {ex.Message}";
+                txtVersionInfo.Text = "版本信息获取失败";
+                txtLastUpdated.Text = $"错误: {ex.Message}";
+            }
+        }
+
+        /// <summary>
+        /// 加载并显示参数信息
+        /// </summary>
+        private void LoadParameters()
+        {
+            try
+            {
+                spParameters.Children.Clear();
+                
+                // 显示所有参数
+                if (_fileItem.HasParameters)
+                {
+                    foreach (var parameter in _fileItem.Parameters)
+                    {
+                        // 创建参数显示控件
+                        CreateParameterControl(parameter);
+                    }
+                }
+                else
+                {
+                    // 显示无参数信息
+                    TextBlock noParamsText = new TextBlock
+                    {
+                        Text = "未找到参数数据",
+                        Foreground = Brushes.LightGray,
+                        FontStyle = FontStyles.Italic,
+                        Margin = new Thickness(0, 10, 0, 0),
+                        TextAlignment = TextAlignment.Center
+                    };
+                    spParameters.Children.Add(noParamsText);
+                }
+                
+                // 始终显示刷新按钮
+                Button refreshButton = new Button
+                {
+                    Content = "刷新参数",
+                    Margin = new Thickness(0, 15, 0, 0),
+                    Padding = new Thickness(10, 5, 10, 5),
+                    Background = Brushes.DarkBlue,
+                    Foreground = Brushes.White,
+                    BorderBrush = Brushes.Blue,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+                refreshButton.Click += RefreshParameters_Click;
+                spParameters.Children.Add(refreshButton);
+            }
+            catch (Exception ex)
+            {
+                TextBlock errorText = new TextBlock
+                {
+                    Text = $"加载参数失败: {ex.Message}",
+                    Foreground = Brushes.Red,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 10, 0, 0)
+                };
+                spParameters.Children.Add(errorText);
+                
+                // 即使出错也显示刷新按钮
+                Button refreshButton = new Button
+                {
+                    Content = "刷新参数",
+                    Margin = new Thickness(0, 10, 0, 0),
+                    Padding = new Thickness(10, 5, 10, 5),
+                    Background = Brushes.DarkBlue,
+                    Foreground = Brushes.White,
+                    BorderBrush = Brushes.Blue,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+                refreshButton.Click += RefreshParameters_Click;
+                spParameters.Children.Add(refreshButton);
+            }
+        }
+
+        /// <summary>
+        /// 创建单个参数的显示控件
+        /// </summary>
+        private void CreateParameterControl(ParameterDataHelper.ParameterItem parameter)
+        {
+            Border paramBorder = new Border
+            {
+                Background = Brushes.DimGray,
+                CornerRadius = new CornerRadius(3),
+                Margin = new Thickness(0, 0, 0, 5),
+                Padding = new Thickness(8, 4, 8, 4)
+            };
+
+            Grid paramGrid = new Grid();
+            paramGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            paramGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            paramGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            // 参数名称
+            TextBlock nameText = new TextBlock
+            {
+                Text = parameter.Name,
+                Foreground = Brushes.White,
+                FontWeight = FontWeights.Bold,
+                FontSize = 12
+            };
+            Grid.SetRow(nameText, 0);
+            paramGrid.Children.Add(nameText);
+
+            // 参数值和单位
+            StackPanel valuePanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, 2, 0, 0)
+            };
+
+            TextBlock valueText = new TextBlock
+            {
+                Text = parameter.Value,
+                Foreground = Brushes.LightBlue,
+                FontSize = 11
+            };
+            valuePanel.Children.Add(valueText);
+
+            if (!string.IsNullOrEmpty(parameter.Unit) && parameter.Unit != "-")
+            {
+                TextBlock unitText = new TextBlock
+                {
+                    Text = $" {parameter.Unit}",
+                    Foreground = Brushes.LightGray,
+                    FontSize = 10,
+                    FontStyle = FontStyles.Italic
+                };
+                valuePanel.Children.Add(unitText);
+            }
+
+            Grid.SetRow(valuePanel, 1);
+            paramGrid.Children.Add(valuePanel);
+
+            paramBorder.Child = paramGrid;
+            spParameters.Children.Add(paramBorder);
+        }
+
+        /// <summary>
+        /// 刷新参数按钮点击事件
+        /// </summary>
+        private void RefreshParameters_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                _fileItem.RefreshParameters();
+                LoadParameters();
+                // 参数信息已经在LoadParameters中更新
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"刷新参数失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

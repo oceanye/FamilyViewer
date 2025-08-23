@@ -39,6 +39,16 @@
       <HintPath>C:\Program Files\Autodesk\Revit 2018\RevitAPIUI.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="AdWindows">
+      <HintPath>C:\Program Files\Autodesk\Revit 2018\AdWindows.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="RevitAddInUtility">
+      <HintPath>C:\Program Files\Autodesk\Revit 2018\RevitAddInUtility.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UIAutomationProvider" />
+    <Reference Include="WindowsFormsIntegration" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -60,12 +70,20 @@
     <Compile Include="UI\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="UI\LoginWindow.xaml.cs">
+      <DependentUpon>LoginWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="UI\ThumbnailViewerWindow.xaml.cs">
       <DependentUpon>ThumbnailViewerWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="UI\TestWindow.xaml.cs">
+      <DependentUpon>TestWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Models\FileItem.cs" />
     <Compile Include="Utils\ThumbnailGenerator.cs" />
     <Compile Include="Utils\RevitFileHelper.cs" />
+    <Compile Include="Utils\ParameterDataHelper.cs" />
+    <Compile Include="Utils\ConfigManager.cs" />
     <Compile Include="Utils\FamilyViewerFailuresPreProcessor.cs" />
     <Compile Include="Utils\FamilyViewerLoadOptions.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -75,7 +93,15 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="UI\LoginWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="UI\ThumbnailViewerWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="UI\TestWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
